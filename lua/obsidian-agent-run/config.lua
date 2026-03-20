@@ -1,7 +1,16 @@
 local M = {}
 
+---@class ObsidianAgentRunCommand
+---@field prompt string The prompt to send to the agent
+---@field tag string The HTML comment tag name in the buffer
+
 ---@class ObsidianAgentRunConfig
-M.defaults = {}
+---@field agent_cmd string CLI command to invoke
+---@field commands table<string, ObsidianAgentRunCommand> Named command definitions
+M.defaults = {
+  agent_cmd = "opencode",
+  commands = {},
+}
 
 ---@type ObsidianAgentRunConfig
 M.options = {}
