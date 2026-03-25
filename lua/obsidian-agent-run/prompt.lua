@@ -2,18 +2,8 @@ local config = require("obsidian-agent-run.config")
 
 local M = {}
 
-local BASE_PROMPT = [[You are an assistant integrated into a Neovim plugin.
-Your response MUST be wrapped in the following delimiters exactly as shown.
-Do NOT include anything outside these delimiters in your response.
-
----BEGIN OUTPUT---
-(your response here)
----END OUTPUT---
-
-Now, follow the instruction below:
-]]
-
 --- Compose the full prompt for a given command name.
+--- Resolves the base prompt: per-command override > global config > default.
 ---@param command_name string Name of the command from config
 ---@return string|nil prompt The composed prompt, or nil on error
 ---@return string|nil error Error message if command not found
@@ -23,7 +13,8 @@ function M.compose(command_name)
     return nil, "unknown command: " .. command_name
   end
 
-  return BASE_PROMPT .. "\n" .. cmd.prompt, nil
+  local base = cmd.base_prompt or config.options.base_prompt
+  return base .. "\n" .. cmd.prompt, nil
 end
 
 return M

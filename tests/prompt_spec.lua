@@ -25,16 +25,67 @@ describe("prompt", function()
       assert.matches("Summarise this document%.", result)
     end)
 
-    it("has a newline between base prompt and command prompt", function()
+    it("has exactly one newline between base prompt and command prompt", function()
       local result = prompt.compose("summary")
-      -- The base prompt ends with instructions, then newline, then command prompt
-      assert.matches("below:\n.*Summarise this document%.", result)
+      -- The base prompt ends with "below:", then exactly one \n, then command prompt
+      assert.is_not_nil(string.find(result, "below:\nSummarise this document%."))
+      -- No double newline between base and command
+      assert.is_nil(string.find(result, "below:\n\nSummarise"))
     end)
 
     it("returns nil and error for unknown command", function()
       local result, err = prompt.compose("nonexistent")
       assert.is_nil(result)
       assert.matches("unknown command", err)
+    end)
+
+    it("uses global base_prompt from config", function()
+      config.setup({
+        base_prompt = "Custom global base prompt.",
+        commands = {
+          summary = { prompt = "Summarise.", tag = "summary" },
+        },
+      })
+      local result = prompt.compose("summary")
+      assert.matches("Custom global base prompt%.", result)
+      assert.matches("Summarise%.", result)
+      -- Should NOT contain the default delimiter instructions
+      assert.is_nil(string.find(result, "BEGIN OUTPUT"))
+    end)
+
+    it("uses per-command base_prompt over global", function()
+      config.setup({
+        base_prompt = "Global base prompt.",
+        commands = {
+          summary = {
+            prompt = "Summarise.",
+            tag = "summary",
+            base_prompt = "Per-command base prompt.",
+          },
+        },
+      })
+      local result = prompt.compose("summary")
+      assert.matches("Per%-command base prompt%.", result)
+      assert.matches("Summarise%.", result)
+      -- Should NOT contain the global base prompt
+      assert.is_nil(string.find(result, "Global base prompt"))
+    end)
+
+    it("falls back to global when command has no base_prompt", function()
+      config.setup({
+        base_prompt = "Global base prompt.",
+        commands = {
+          summary = { prompt = "Summarise.", tag = "summary" },
+          detail = {
+            prompt = "Give detail.",
+            tag = "detail",
+            base_prompt = "Detail-specific base prompt.",
+          },
+        },
+      })
+      local result = prompt.compose("summary")
+      assert.matches("Global base prompt%.", result)
+      assert.is_nil(string.find(result, "Detail%-specific"))
     end)
   end)
 end)
