@@ -9,7 +9,7 @@ local M = {}
 ---@return string|nil error Error message if tags not found
 local function find_tag_lines(buf, tag)
   local upper_tag = string.upper(tag)
-  local open_pattern = "<!-- AGENT_" .. upper_tag .. "_START -->"
+  local open_pattern = "<!-- AGENT_" .. upper_tag .. "_BEGIN -->"
   local close_pattern = "<!-- AGENT_" .. upper_tag .. "_END -->"
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 

@@ -12,7 +12,7 @@ describe("buffer", function()
     it("replaces content between tags", function()
       local buf = create_buf_with_lines({
         "# Title",
-        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_BEGIN -->",
         "old content",
         "<!-- AGENT_SUMMARY_END -->",
         "footer",
@@ -23,7 +23,7 @@ describe("buffer", function()
       local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
       assert.are.same({
         "# Title",
-        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_BEGIN -->",
         "new content",
         "<!-- AGENT_SUMMARY_END -->",
         "footer",
@@ -32,14 +32,14 @@ describe("buffer", function()
 
     it("inserts multiline content between tags", function()
       local buf = create_buf_with_lines({
-        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_BEGIN -->",
         "<!-- AGENT_SUMMARY_END -->",
       })
       local ok, _ = buffer.insert(buf, "summary", "line 1\nline 2\nline 3")
       assert.is_true(ok)
       local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
       assert.are.same({
-        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_BEGIN -->",
         "line 1",
         "line 2",
         "line 3",
@@ -60,7 +60,7 @@ describe("buffer", function()
 
     it("returns error when closing tag not found", function()
       local buf = create_buf_with_lines({
-        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_BEGIN -->",
         "no closing tag",
       })
       local ok, err = buffer.insert(buf, "summary", "content")
@@ -70,7 +70,7 @@ describe("buffer", function()
 
     it("replaces existing multiline content", function()
       local buf = create_buf_with_lines({
-        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_BEGIN -->",
         "old line 1",
         "old line 2",
         "old line 3",
@@ -80,7 +80,7 @@ describe("buffer", function()
       assert.is_true(ok)
       local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
       assert.are.same({
-        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_BEGIN -->",
         "replaced",
         "<!-- AGENT_SUMMARY_END -->",
       }, lines)
@@ -88,7 +88,7 @@ describe("buffer", function()
 
     it("uppercases the tag name for matching", function()
       local buf = create_buf_with_lines({
-        "<!-- AGENT_SLACK_START -->",
+        "<!-- AGENT_SLACK_BEGIN -->",
         "old",
         "<!-- AGENT_SLACK_END -->",
       })
@@ -96,7 +96,7 @@ describe("buffer", function()
       assert.is_true(ok)
       local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
       assert.are.same({
-        "<!-- AGENT_SLACK_START -->",
+        "<!-- AGENT_SLACK_BEGIN -->",
         "new from slack",
         "<!-- AGENT_SLACK_END -->",
       }, lines)
