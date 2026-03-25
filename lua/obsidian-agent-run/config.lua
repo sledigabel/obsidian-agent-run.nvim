@@ -3,12 +3,23 @@ local M = {}
 ---@class ObsidianAgentRunCommand
 ---@field prompt string The prompt to send to the agent
 ---@field tag string The HTML comment tag name in the buffer
+---@field base_prompt? string Optional per-command base prompt override
 
 ---@class ObsidianAgentRunConfig
 ---@field agent_cmd string CLI command to invoke
+---@field base_prompt string Base prompt prepended to every command prompt
 ---@field commands table<string, ObsidianAgentRunCommand> Named command definitions
 M.defaults = {
   agent_cmd = "opencode",
+  base_prompt = "You are an assistant integrated into a Neovim plugin.\n"
+    .. "Your response MUST be wrapped in the following delimiters exactly as shown.\n"
+    .. "Do NOT include anything outside these delimiters in your response.\n"
+    .. "\n"
+    .. "---BEGIN OUTPUT---\n"
+    .. "(your response here)\n"
+    .. "---END OUTPUT---\n"
+    .. "\n"
+    .. "Now, follow the instruction below:",
   commands = {},
 }
 

@@ -28,5 +28,29 @@ describe("config", function()
       assert.are.equal("codex", config.options.agent_cmd)
       assert.are.same({}, config.options.commands)
     end)
+
+    it("includes base_prompt in defaults", function()
+      config.setup()
+      assert.is_string(config.options.base_prompt)
+      assert.matches("BEGIN OUTPUT", config.options.base_prompt)
+    end)
+
+    it("allows overriding base_prompt", function()
+      config.setup({ base_prompt = "Custom base prompt" })
+      assert.are.equal("Custom base prompt", config.options.base_prompt)
+    end)
+
+    it("allows per-command base_prompt", function()
+      config.setup({
+        commands = {
+          summary = {
+            prompt = "Summarise.",
+            tag = "summary",
+            base_prompt = "Per-command base prompt",
+          },
+        },
+      })
+      assert.are.equal("Per-command base prompt", config.options.commands.summary.base_prompt)
+    end)
   end)
 end)
