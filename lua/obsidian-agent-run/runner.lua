@@ -8,7 +8,7 @@ local current_job = nil
 --- Run an agent command asynchronously.
 ---@param agent_cmd string CLI command to execute
 ---@param args_list string[] Extra CLI arguments appended after agent_cmd
----@param prompt string Full prompt to pipe to stdin
+---@param prompt string Full prompt appended as last argument to the command
 ---@param on_complete fun(ok: boolean, output: string, exit_code: number, last_stderr: string) Callback on completion
 ---@return boolean started Whether the job started successfully
 ---@return string|nil error Error message on failure
@@ -24,9 +24,9 @@ function M.run(agent_cmd, args_list, prompt, on_complete)
 
   local cmd = { agent_cmd }
   vim.list_extend(cmd, args_list)
+  table.insert(cmd, prompt)
 
   local job_id = vim.fn.jobstart(cmd, {
-    stdin = "pipe",
     stdout_buffered = false,
     stderr_buffered = false,
 
@@ -72,10 +72,6 @@ function M.run(agent_cmd, args_list, prompt, on_complete)
   end
 
   current_job = job_id
-
-  -- Pipe prompt to stdin and close to signal EOF
-  vim.fn.chansend(job_id, prompt)
-  vim.fn.chanclose(job_id, "stdin")
 
   return true, nil
 end
