@@ -7,11 +7,12 @@ local current_job = nil
 
 --- Run an agent command asynchronously.
 ---@param agent_cmd string CLI command to execute
+---@param args_list string[] Extra CLI arguments appended after agent_cmd
 ---@param prompt string Full prompt to pipe to stdin
 ---@param on_complete fun(ok: boolean, output: string, exit_code: number, last_stderr: string) Callback on completion
 ---@return boolean started Whether the job started successfully
 ---@return string|nil error Error message on failure
-function M.run(agent_cmd, prompt, on_complete)
+function M.run(agent_cmd, args_list, prompt, on_complete)
   if current_job then
     return false, "An agent is already running"
   end
@@ -21,7 +22,10 @@ function M.run(agent_cmd, prompt, on_complete)
   local stdout_chunks = {}
   local stderr_last_line = ""
 
-  local job_id = vim.fn.jobstart({ agent_cmd }, {
+  local cmd = { agent_cmd }
+  vim.list_extend(cmd, args_list)
+
+  local job_id = vim.fn.jobstart(cmd, {
     stdin = "pipe",
     stdout_buffered = false,
     stderr_buffered = false,
