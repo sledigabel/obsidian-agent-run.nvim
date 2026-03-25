@@ -1,9 +1,9 @@
+local output = require("obsidian-agent-run.output")
+
 local M = {}
 
 ---@type number|nil Job ID of currently running agent
 local current_job = nil
-
-local NOTIFY_TITLE = "ObsidianAgentRun"
 
 --- Run an agent command asynchronously.
 ---@param agent_cmd string CLI command to execute
@@ -15,6 +15,8 @@ function M.run(agent_cmd, prompt, on_complete)
   if current_job then
     return false, "An agent is already running"
   end
+
+  output.open()
 
   local stdout_chunks = {}
   local stderr_last_line = ""
@@ -29,6 +31,7 @@ function M.run(agent_cmd, prompt, on_complete)
         for _, chunk in ipairs(data) do
           table.insert(stdout_chunks, chunk)
         end
+        output.append(data)
       end
     end,
 
@@ -37,14 +40,9 @@ function M.run(agent_cmd, prompt, on_complete)
         for _, line in ipairs(data) do
           if line ~= "" then
             stderr_last_line = line
-            vim.schedule(function()
-              vim.notify("agent: " .. line, vim.log.levels.INFO, {
-                title = NOTIFY_TITLE,
-                replace = NOTIFY_TITLE,
-              })
-            end)
           end
         end
+        output.append(data)
       end
     end,
 
@@ -52,12 +50,14 @@ function M.run(agent_cmd, prompt, on_complete)
       current_job = nil
       -- jobstart on_stdout delivers data as a list of lines split by newline.
       -- The last element is "" if the output ended with \n. Join with \n to reconstruct.
-      local output = table.concat(stdout_chunks, "\n")
+      local raw_output = table.concat(stdout_chunks, "\n")
       vim.schedule(function()
-        if exit_code ~= 0 then
-          on_complete(false, output, exit_code, stderr_last_line)
+        local ok = exit_code == 0
+        output.finish(ok)
+        if ok then
+          on_complete(true, raw_output, exit_code, stderr_last_line)
         else
-          on_complete(true, output, exit_code, stderr_last_line)
+          on_complete(false, raw_output, exit_code, stderr_last_line)
         end
       end)
     end,
