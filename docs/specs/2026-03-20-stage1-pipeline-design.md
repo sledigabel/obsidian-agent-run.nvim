@@ -82,12 +82,12 @@ Uses `vim.fn.jobstart` with:
 `buffer.insert(tag, content)` scans the current buffer for:
 
 ```markdown
-<!-- agent:TAG -->
+<!-- AGENT_TAG_START -->
 (existing content replaced)
-<!-- /agent:TAG -->
+<!-- AGENT_TAG_END -->
 ```
 
-Finds line numbers of opening/closing tags, deletes lines between them, inserts new content.
+Finds line numbers of opening/closing tags, deletes lines between them, inserts new content. The tag name is uppercased automatically (e.g. tag `summary` matches `<!-- AGENT_SUMMARY_START -->`).
 
 ## Error Handling
 

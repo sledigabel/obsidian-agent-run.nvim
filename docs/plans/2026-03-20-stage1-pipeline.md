@@ -18,7 +18,7 @@
 |------|---------------|
 | `lua/obsidian-agent-run/config.lua` | Modify: add defaults for `agent_cmd` and `commands`, typed annotations |
 | `lua/obsidian-agent-run/parser.lua` | Create: extract content between `---BEGIN OUTPUT---` / `---END OUTPUT---` delimiters |
-| `lua/obsidian-agent-run/buffer.lua` | Create: find `<!-- agent:TAG -->` pairs in current buffer, replace content between them |
+| `lua/obsidian-agent-run/buffer.lua` | Create: find `<!-- AGENT_TAG_START -->` / `<!-- AGENT_TAG_END -->` pairs in current buffer, replace content between them |
 | `lua/obsidian-agent-run/prompt.lua` | Create: hardcoded base prompt, compose with command prompt from config |
 | `lua/obsidian-agent-run/runner.lua` | Create: async `jobstart` execution, stdin pipe, stderr notify, stdout accumulation |
 | `lua/obsidian-agent-run/init.lua` | Modify: wire up the full pipeline |
@@ -196,9 +196,9 @@ describe("buffer", function()
     it("replaces content between tags", function()
       local buf = create_buf_with_lines({
         "# Title",
-        "<!-- agent:summary -->",
+        "<!-- AGENT_SUMMARY_START -->",
         "old content",
-        "<!-- /agent:summary -->",
+        "<!-- AGENT_SUMMARY_END -->",
         "footer",
       })
       local ok, err = buffer.insert(buf, "summary", "new content")
@@ -207,27 +207,27 @@ describe("buffer", function()
       local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
       assert.are.same({
         "# Title",
-        "<!-- agent:summary -->",
+        "<!-- AGENT_SUMMARY_START -->",
         "new content",
-        "<!-- /agent:summary -->",
+        "<!-- AGENT_SUMMARY_END -->",
         "footer",
       }, lines)
     end)
 
     it("inserts multiline content between tags", function()
       local buf = create_buf_with_lines({
-        "<!-- agent:summary -->",
-        "<!-- /agent:summary -->",
+        "<!-- AGENT_SUMMARY_START -->",
+        "<!-- AGENT_SUMMARY_END -->",
       })
       local ok, _ = buffer.insert(buf, "summary", "line 1\nline 2\nline 3")
       assert.is_true(ok)
       local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
       assert.are.same({
-        "<!-- agent:summary -->",
+        "<!-- AGENT_SUMMARY_START -->",
         "line 1",
         "line 2",
         "line 3",
-        "<!-- /agent:summary -->",
+        "<!-- AGENT_SUMMARY_END -->",
       }, lines)
     end)
 
@@ -244,7 +244,7 @@ describe("buffer", function()
 
     it("returns error when closing tag not found", function()
       local buf = create_buf_with_lines({
-        "<!-- agent:summary -->",
+        "<!-- AGENT_SUMMARY_START -->",
         "no closing tag",
       })
       local ok, err = buffer.insert(buf, "summary", "content")
@@ -254,19 +254,19 @@ describe("buffer", function()
 
     it("replaces existing multiline content", function()
       local buf = create_buf_with_lines({
-        "<!-- agent:summary -->",
+        "<!-- AGENT_SUMMARY_START -->",
         "old line 1",
         "old line 2",
         "old line 3",
-        "<!-- /agent:summary -->",
+        "<!-- AGENT_SUMMARY_END -->",
       })
       local ok, _ = buffer.insert(buf, "summary", "replaced")
       assert.is_true(ok)
       local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
       assert.are.same({
-        "<!-- agent:summary -->",
+        "<!-- AGENT_SUMMARY_START -->",
         "replaced",
-        "<!-- /agent:summary -->",
+        "<!-- AGENT_SUMMARY_END -->",
       }, lines)
     end)
   end)
@@ -293,8 +293,9 @@ local M = {}
 ---@return number|nil close_line 0-indexed line of closing tag
 ---@return string|nil error Error message if tags not found
 local function find_tag_lines(buf, tag)
-  local open_pattern = "<!-- agent:" .. tag .. " -->"
-  local close_pattern = "<!-- /agent:" .. tag .. " -->"
+  local upper_tag = string.upper(tag)
+  local open_pattern = "<!-- AGENT_" .. upper_tag .. "_START -->"
+  local close_pattern = "<!-- AGENT_" .. upper_tag .. "_END -->"
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 
   local open_line, close_line
@@ -351,7 +352,7 @@ Expected: All 5 tests PASS
 git add lua/obsidian-agent-run/buffer.lua tests/buffer_spec.lua
 git commit -m "feat: add buffer module for tag-based content insertion
 
-Finds <!-- agent:TAG --> / <!-- /agent:TAG --> pairs in a buffer
+Finds <!-- AGENT_TAG_START --> / <!-- AGENT_TAG_END --> pairs in a buffer
 and atomically replaces content between them.
 
 Co-authored-by: OpenCode <noreply@opencode.ai>"
@@ -828,8 +829,8 @@ end, {
 2. Open a markdown buffer with:
    ```markdown
    # Test
-   <!-- agent:test -->
-   <!-- /agent:test -->
+   <!-- AGENT_TEST_START -->
+   <!-- AGENT_TEST_END -->
    ```
 3. Run `:ObsidianAgentRun test`
 4. Expected: "hello from agent" appears between the tags

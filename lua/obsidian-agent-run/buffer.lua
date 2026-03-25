@@ -8,8 +8,9 @@ local M = {}
 ---@return number|nil close_line 0-indexed line of closing tag
 ---@return string|nil error Error message if tags not found
 local function find_tag_lines(buf, tag)
-  local open_pattern = "<!-- agent:" .. tag .. " -->"
-  local close_pattern = "<!-- /agent:" .. tag .. " -->"
+  local upper_tag = string.upper(tag)
+  local open_pattern = "<!-- AGENT_" .. upper_tag .. "_START -->"
+  local close_pattern = "<!-- AGENT_" .. upper_tag .. "_END -->"
   local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
 
   local open_line, close_line
