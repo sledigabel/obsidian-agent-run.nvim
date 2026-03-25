@@ -52,5 +52,41 @@ describe("config", function()
       })
       assert.are.equal("Per-command base prompt", config.options.commands.summary.base_prompt)
     end)
+
+    it("includes args_list in defaults as empty table", function()
+      config.setup()
+      assert.are.same({}, config.options.args_list)
+    end)
+
+    it("allows overriding args_list", function()
+      config.setup({ args_list = { "--no-interactive", "--verbose" } })
+      assert.are.same({ "--no-interactive", "--verbose" }, config.options.args_list)
+    end)
+
+    it("allows per-command agent_cmd", function()
+      config.setup({
+        commands = {
+          summary = {
+            prompt = "Summarise.",
+            tag = "summary",
+            agent_cmd = "claude",
+          },
+        },
+      })
+      assert.are.equal("claude", config.options.commands.summary.agent_cmd)
+    end)
+
+    it("allows per-command args_list", function()
+      config.setup({
+        commands = {
+          summary = {
+            prompt = "Summarise.",
+            tag = "summary",
+            args_list = { "--model", "sonnet" },
+          },
+        },
+      })
+      assert.are.same({ "--model", "sonnet" }, config.options.commands.summary.args_list)
+    end)
   end)
 end)

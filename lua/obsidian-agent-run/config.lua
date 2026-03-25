@@ -4,10 +4,13 @@ local M = {}
 ---@field prompt string The prompt to send to the agent
 ---@field tag string The HTML comment tag name in the buffer
 ---@field base_prompt? string Optional per-command base prompt override
+---@field agent_cmd? string Optional per-command agent CLI command override
+---@field args_list? string[] Optional per-command extra CLI arguments
 
 ---@class ObsidianAgentRunConfig
 ---@field agent_cmd string CLI command to invoke
 ---@field base_prompt string Base prompt prepended to every command prompt
+---@field args_list string[] Extra CLI arguments appended after agent_cmd
 ---@field commands table<string, ObsidianAgentRunCommand> Named command definitions
 M.defaults = {
   agent_cmd = "opencode",
@@ -20,6 +23,7 @@ M.defaults = {
     .. "---END OUTPUT---\n"
     .. "\n"
     .. "Now, follow the instruction below:",
+  args_list = {},
   commands = {},
 }
 
