@@ -23,14 +23,17 @@ function M.run(command_name)
   end
 
   -- Resolve tag from config
-  local tag = config.options.commands[command_name].tag
+  local cmd_config = config.options.commands[command_name]
+  local agent_cmd = cmd_config.agent_cmd or config.options.agent_cmd
+  local args_list = cmd_config.args_list or config.options.args_list
+  local tag = cmd_config.tag
 
   -- Capture current buffer before async call
   local buf = vim.api.nvim_get_current_buf()
 
   vim.notify("ObsidianAgentRun: running '" .. command_name .. "'...", vim.log.levels.INFO)
 
-  local started, run_err = runner.run(config.options.agent_cmd, full_prompt, function(ok, output, exit_code, last_stderr)
+  local started, run_err = runner.run(agent_cmd, args_list, full_prompt, function(ok, output, exit_code, last_stderr)
     if not ok then
       local msg = "ObsidianAgentRun: agent exited with code " .. exit_code
       if last_stderr and last_stderr ~= "" then
