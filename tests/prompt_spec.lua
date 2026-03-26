@@ -88,4 +88,92 @@ describe("prompt", function()
       assert.is_nil(string.find(result, "Detail%-specific"))
     end)
   end)
+
+  describe("compose with template expansion", function()
+    it("expands variables after composition using 3-layer merge", function()
+      local template = require("obsidian-agent-run.template")
+      config.setup({
+        base_prompt = "Base for {{author}}.",
+        vars = { author = "GlobalAuthor", date = "global-date" },
+        commands = {
+          summary = {
+            prompt = "Summarise {{date}} by {{author}}.",
+            tag = "summary",
+            vars = { date = "cmd-date" },
+          },
+        },
+      })
+
+      local composed = prompt.compose("summary")
+
+      -- Simulate the 3-layer merge from init.lua
+      local cmd_config = config.options.commands["summary"]
+      local runtime_vars = { date = "2026-03-26" }
+      local vars = vim.tbl_extend("force",
+        config.options.vars or {},
+        cmd_config.vars or {},
+        runtime_vars or {}
+      )
+
+      local result, err = template.expand(composed, vars)
+      assert.is_nil(err)
+      -- Runtime date wins over per-command and global
+      assert.matches("2026%-03%-26", result)
+      -- Global author wins (not overridden by command or runtime)
+      assert.matches("GlobalAuthor", result)
+    end)
+
+    it("per-command vars override global vars", function()
+      local template = require("obsidian-agent-run.template")
+      config.setup({
+        base_prompt = "Base.",
+        vars = { date = "global-date" },
+        commands = {
+          summary = {
+            prompt = "Date: {{date}}.",
+            tag = "summary",
+            vars = { date = "cmd-date" },
+          },
+        },
+      })
+
+      local composed = prompt.compose("summary")
+      local cmd_config = config.options.commands["summary"]
+      local vars = vim.tbl_extend("force",
+        config.options.vars or {},
+        cmd_config.vars or {},
+        {}
+      )
+
+      local result, err = template.expand(composed, vars)
+      assert.is_nil(err)
+      assert.matches("cmd%-date", result)
+    end)
+
+    it("errors on unresolved variable after merge", function()
+      local template = require("obsidian-agent-run.template")
+      config.setup({
+        base_prompt = "Base.",
+        vars = {},
+        commands = {
+          summary = {
+            prompt = "Date: {{date}}.",
+            tag = "summary",
+          },
+        },
+      })
+
+      local composed = prompt.compose("summary")
+      local cmd_config = config.options.commands["summary"]
+      local vars = vim.tbl_extend("force",
+        config.options.vars or {},
+        cmd_config.vars or {},
+        {}
+      )
+
+      local result, err = template.expand(composed, vars)
+      assert.is_nil(result)
+      assert.matches("date", err)
+    end)
+  end)
 end)
