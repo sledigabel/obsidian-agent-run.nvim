@@ -6,11 +6,13 @@ local M = {}
 ---@field base_prompt? string Optional per-command base prompt override
 ---@field agent_cmd? string Optional per-command agent CLI command override
 ---@field args_list? string[] Optional per-command extra CLI arguments
+---@field vars? table<string, string> Optional per-command variable defaults
 
 ---@class ObsidianAgentRunConfig
 ---@field agent_cmd string CLI command to invoke
 ---@field base_prompt string Base prompt prepended to every command prompt
 ---@field args_list string[] Extra CLI arguments appended after agent_cmd
+---@field vars table<string, string> Global variable defaults for template expansion
 ---@field commands table<string, ObsidianAgentRunCommand> Named command definitions
 M.defaults = {
   agent_cmd = "opencode",
@@ -24,6 +26,7 @@ M.defaults = {
     .. "\n"
     .. "Now, follow the instruction below:",
   args_list = {},
+  vars = {},
   commands = {},
 }
 

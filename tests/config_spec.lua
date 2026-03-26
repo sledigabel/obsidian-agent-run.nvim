@@ -88,5 +88,28 @@ describe("config", function()
       })
       assert.are.same({ "--model", "sonnet" }, config.options.commands.summary.args_list)
     end)
+
+    it("includes vars in defaults as empty table", function()
+      config.setup()
+      assert.are.same({}, config.options.vars)
+    end)
+
+    it("allows overriding vars", function()
+      config.setup({ vars = { author = "Seb" } })
+      assert.are.same({ author = "Seb" }, config.options.vars)
+    end)
+
+    it("allows per-command vars", function()
+      config.setup({
+        commands = {
+          summary = {
+            prompt = "Summarise.",
+            tag = "summary",
+            vars = { date = "unknown" },
+          },
+        },
+      })
+      assert.are.same({ date = "unknown" }, config.options.commands.summary.vars)
+    end)
   end)
 end)
