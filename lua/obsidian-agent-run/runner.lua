@@ -27,6 +27,7 @@ function M.run(agent_cmd, args_list, prompt, on_complete)
   table.insert(cmd, prompt)
 
   local job_id = vim.fn.jobstart(cmd, {
+    stdin = "null",
     stdout_buffered = false,
     stderr_buffered = false,
 
