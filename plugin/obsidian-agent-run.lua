@@ -15,7 +15,7 @@ vim.api.nvim_create_user_command("ObsidianAgentRun", function(opts)
   local runtime_vars = {}
 
   for i = 2, #args do
-    local key, value = args[i]:match("^(%w+)=(.+)$")
+    local key, value = args[i]:match("^([%w_]+)=(.+)$")
     if not key then
       vim.notify("ObsidianAgentRun: invalid argument '" .. args[i] .. "' (expected key=value)", vim.log.levels.ERROR)
       return
